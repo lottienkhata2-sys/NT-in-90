@@ -282,6 +282,10 @@
           <!-- Daily Scripture Pop-Up Shortcut -->
           <button id="openScriptureBtn" type="button" aria-label="Open Daily Scripture" title="Today's Daily Scripture"
             class="p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-700/80 text-sunset dark:text-orange-300 hover:bg-white dark:hover:bg-slate-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+          </button>
 
           <!-- Dark Mode Toggle -->
           <button id="darkModeBtn" type="button" aria-label="Toggle dark mode"
@@ -425,9 +429,6 @@
             </div>
             <textarea id="heroNoteInput" rows="3" placeholder="Write down a verse that stood out, a question, or a prayer..."
               class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-forest-light/40 dark:focus:ring-orange-400/40 resize-none transition"></textarea>
-          </div>
-            <textarea id="heroNoteInput" rows="3" placeholder="Write down a verse that stood out, a question, or a prayer..."
-              class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-forest-light/40 dark:focus:ring-emerald-500/40 resize-none transition"></textarea>
           </div>
 
           <!-- Primary Actions: Mark Complete + WhatsApp Share -->
@@ -1961,6 +1962,7 @@
         if (tabName === 'today') {
           requestAnimationFrame(() => renderHero());
         }
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       function toggleDayComplete(dayNum) {
