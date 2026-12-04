@@ -358,10 +358,10 @@
                 Day 1 of 90
               </span>
               <span id="heroTodayTag" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold brand-gradient text-white shadow-xs">
-                Today
+                Up Next
               </span>
               <button id="jumpToTodayBtn" type="button" class="hidden text-xs font-bold text-forest-light dark:text-orange-300 underline underline-offset-2 px-1">
-                Jump to Today
+                Jump to Up Next
               </button>
             </div>
 
@@ -662,14 +662,15 @@
         </div>
 
         <div>
-          <label for="startDateInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-            Plan Start Date
-          </label>
-          <input id="startDateInput" type="date"
-            class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-forest-light" />
-          <p class="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
-            Automatically highlights today's reading (Day 1–90).
+          <p class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            Reading Pace
           </p>
+          <div class="rounded-2xl bg-sage-soft/80 dark:bg-slate-800/80 border border-violet-200/70 dark:border-slate-700 px-3.5 py-3">
+            <p class="text-sm font-bold text-forest dark:text-violet-200">Self-Paced Mode</p>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Days only advance as you complete them—never by the calendar. Move at your own rhythm without falling behind.
+            </p>
+          </div>
         </div>
 
         <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
@@ -1103,12 +1104,12 @@
       let toastTimer = null;
       let noteSaveTimer = null;
 
+      // Self-paced: always returns the first uncompleted day (1–90)
       function getScheduledDayNumber() {
-        const start = new Date(`${state.startDate}T00:00:00`);
-        const today = new Date(`${getTodayISO()}T00:00:00`);
-        if (Number.isNaN(start.getTime())) return 1;
-        const diffDays = Math.floor((today - start) / 86400000) + 1;
-        return Math.max(1, Math.min(90, diffDays));
+        for (let d = 1; d <= 90; d++) {
+          if (!state.completed[d]) return d;
+        }
+        return 90;
       }
 
       let activeHeroDay = getScheduledDayNumber();
@@ -1291,7 +1292,6 @@
         settingsModal: document.getElementById('settingsModal'),
         closeSettingsBtn: document.getElementById('closeSettingsBtn'),
         translationSelect: document.getElementById('translationSelect'),
-        startDateInput: document.getElementById('startDateInput'),
         resetInitialBox: document.getElementById('resetInitialBox'),
         resetConfirmBox: document.getElementById('resetConfirmBox'),
         showResetConfirmBtn: document.getElementById('showResetConfirmBtn'),
@@ -1712,7 +1712,8 @@
 
         // Day Controls
         el.heroDayPill.textContent = `Day ${item.day} of 90`;
-        el.heroTodayTag.classList.toggle('hidden', item.day !== scheduledDay);
+        el.heroTodayTag.classList.toggle('hidden', item.day !== scheduledDay || isDone);
+        el.jumpToTodayBtn.textContent = `Jump to Day ${scheduledDay}`;
         el.jumpToTodayBtn.classList.toggle('hidden', item.day === scheduledDay);
         el.prevDayBtn.disabled = item.day <= 1;
         el.nextDayBtn.disabled = item.day >= 90;
@@ -1825,7 +1826,7 @@
                     <span class="text-[11px] font-extrabold uppercase tracking-wider ${item.isGrace ? 'text-sunset dark:text-orange-400' : 'text-forest-light dark:text-violet-300'}">
                       Day ${item.day}
                     </span>
-                    ${isToday ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase brand-gradient text-white">Today</span>' : ''}
+                    ${isToday && !done ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase brand-gradient text-white">Up Next</span>' : ''}
                     <span class="text-[11px] text-slate-400">•</span>
                     <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">${item.theme}</span>
                   </div>
@@ -2159,11 +2160,46 @@
       // Settings Modal
       el.openSettingsBtn.addEventListener('click', () => {
         el.translationSelect.value = state.versionId || '111';
-        el.startDateInput.value = state.startDate || getTodayISO();
         el.resetInitialBox.classList.remove('hidden');
         el.resetConfirmBox.classList.add('hidden');
         el.settingsModal.classList.remove('hidden');
         el.settingsModal.classList.add('flex');
+      });
+      function closeSettings() {
+        el.settingsModal.classList.add('hidden');
+        el.settingsModal.classList.remove('flex');
+      }
+      el.closeSettingsBtn.addEventListener('click', closeSettings);
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettings();
+      });
+      el.translationSelect.addEventListener('change', () => {
+        state.versionId = el.translationSelect.value;
+        saveState();
+        renderAll();
+        showToast(`Translation set to ${TRANSLATIONS[state.versionId] || 'NIV'}`);
+      });
+      el.showResetConfirmBtn.addEventListener('click', () => {
+        el.resetInitialBox.classList.add('hidden');
+        el.resetConfirmBox.classList.remove('hidden');
+      });
+      el.cancelResetBtn.addEventListener('click', () => {
+        el.resetConfirmBox.classList.add('hidden');
+        el.resetInitialBox.classList.remove('hidden');
+      });
+      el.confirmResetBtn.addEventListener('click', () => {
+        state.completed = {};
+        state.notes = {};
+        state.unlockedBadges = {};
+        state.lastScriptureDate = '';
+        activeHeroDay = 1;
+        activeMonthTab = 1;
+        expandedDay = null;
+        saveState();
+        renderAll();
+        closeSettings();
+        switchTab('today');
+        showToast('Progress reset — starting fresh at Day 1!');
       });
       function closeSettings() {
         el.settingsModal.classList.add('hidden');
